@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>味你而来 - 发现经典中餐与全球美食食谱</title>
+    <meta name="description" content="味你而来汇聚粤菜、川菜、湘菜、琼菜等经典中餐及全球风味美食食谱，提供详细食材、步骤与烹饪技巧，让美食更近一步。">
+    <meta name="keywords" content="美食食谱,菜谱,中餐,粤菜,川菜,湘菜,琼菜,家常菜,烹饪,味你而来">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://weinierlai.example.com/">
+    <meta property="og:title" content="味你而来 - 发现经典中餐与全球美食食谱">
+    <meta property="og:description" content="汇聚经典中餐与全球美食食谱，让美食更近一步。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://weinierlai.example.com/">
+    <meta property="og:image" content="images/wenchang-chicken.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="味你而来 - 发现经典中餐与全球美食食谱">
+    <meta name="twitter:description" content="汇聚经典中餐与全球美食食谱，让美食更近一步。">
+    <meta name="twitter:image" content="images/wenchang-chicken.png">
+    <link rel="icon" type="image/svg+xml" href="images/logo.svg">
+    <link rel="apple-touch-icon" href="images/icon-192.png">
+    <meta name="theme-color" content="#e66a2c">
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "味你而来",
+        "description": "发现经典中餐与全球美食食谱",
+        "url": "https://weinierlai.example.com/",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": "https://weinierlai.example.com/?search={search_term_string}",
+            "query-input": "required name=search_term_string"
+        }
+    }
+    </script>
+    <link rel="stylesheet" href="css/style.css?v=42">
+    <link rel="stylesheet" href="css/pet.css?v=7">
+    <link rel="stylesheet" href="css/intro.css?v=2">
+    <script>
+        /* 提前标记，避免首屏闪烁；若动画脚本未能运行，2.5s 后强制显示内容 */
+        (function () {
+            var d = document.documentElement;
+            d.classList.add('reveal-ready');
+            window.__revealFallback = setTimeout(function () { d.classList.add('no-reveal'); }, 2500);
+        })();
+    </script>
+</head>
+<body>
+    <noscript>
+        <style>
+            .noscript-tip {
+                max-width: 480px;
+                margin: 80px auto;
+                padding: 32px;
+                text-align: center;
+                background: #fff;
+                border-radius: 16px;
+                box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            }
+            .noscript-tip h1 { color: #e66a2c; margin-bottom: 16px; }
+            .noscript-tip p { color: #555; line-height: 1.6; }
+        </style>
+        <div class="noscript-tip">
+            <h1>味你而来</h1>
+            <p>本网站需要启用 JavaScript 才能正常浏览菜谱。<br>请在浏览器设置中开启 JavaScript 后刷新页面。</p>
+        </div>
+    </noscript>
+
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="#/home" class="logo">味你而来</a>
+
+            <form class="search-box" id="headerSearch" autocomplete="off" role="search">
+                <input type="search" id="searchInput" placeholder="今日想吃什么？搜搜菜谱" aria-label="搜索菜谱" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="searchSuggestions" aria-autocomplete="list">
+                <button type="submit" aria-label="搜索">🔍</button>
+                <div class="search-suggestions" id="searchSuggestions" role="listbox" aria-label="搜索建议"></div>
+            </form>
+
+            <!-- 用户区域：登录/个人主页（由 js 控制显示） -->
+            <div id="userArea" style="display:inline-flex;align-items:center;gap:10px;">
+                <button id="loginBtn" class="btn btn-secondary" aria-label="登录或注册">登录 / 注册</button>
+                <a href="#/profile" id="profileLink" style="display:none; text-decoration:none; color:inherit;" aria-label="个人主页">
+                    <svg style="width:28px;height:28px;vertical-align:middle;margin-right:6px;" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 12c2.7 0 4.9-2.2 4.9-4.9S14.7 2.2 12 2.2 7.1 4.4 7.1 7.1 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V22h19.2v-2.8c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                    <span id="userNick" style="font-weight:700;vertical-align:middle;">用户</span>
+                </a>
+                <button id="logoutBtnHeader" class="btn" style="display:none;padding:6px 10px;" aria-label="登出">登出</button>
+            </div>
+
+            <a href="#/collect" class="header-favorite" aria-label="我的收藏">
+                <svg class="header-favorite-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                </svg>
+                <span class="header-favorite-text">我的收藏</span>
+            </a>
+
+            <nav class="main-nav" id="mainNav">
+                <a href="#/home" class="nav-link" data-route="home">首页</a>
+                <a href="#/list" class="nav-link" data-route="list">菜谱大全</a>
+                <a href="#/collect" class="nav-link" data-route="collect">我的收藏</a>
+                <a href="#/pantry" class="nav-link" data-route="pantry">冰箱觅食</a>
+                <a href="#/community" class="nav-link" data-route="community">社区</a>
+            </nav>
+
+            <button type="button" class="theme-toggle" id="themeToggle" aria-label="切换深色模式" title="切换深色 / 浅色模式">🌙</button>
+
+            <button class="menu-toggle" id="menuToggle" aria-label="打开菜单">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <main id="app"></main>
+
+    <button type="button" class="back-to-top" id="backToTop" aria-label="回到顶部">↑</button>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>味你而来 —— 让美食更近一步</p>
+            <p>开发人：吴林岳</p>
+            <p>联系邮箱：<a href="mailto:3229078938@qq.com">3229078938@qq.com</a></p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/config.js"></script>
+    <script src="js/community.js?v=2"></script>
+    <script src="js/main.js?v=51"></script>
+    <script src="js/img-manifest.js?v=1"></script>
+    <script src="js/img-opt.js?v=2"></script>
+    <!-- 头部高度同步：小屏头部换行变高时，正文占位跟着变，避免内容被压在头部下面 -->
+    <script>
+        (function () {
+            var header = document.querySelector('.site-header');
+            if (!header) return;
+            function sync() {
+                var h = Math.round(header.getBoundingClientRect().height);
+                if (h > 0) document.documentElement.style.setProperty('--header-h', h + 'px');
+            }
+            sync();
+            window.addEventListener('resize', sync);
+            window.addEventListener('orientationchange', sync);
+            window.addEventListener('load', sync);
+            if (window.ResizeObserver) new ResizeObserver(sync).observe(header);
+
+            /* 搜索框占位文字：窄屏用短句，保证能完整显示 */
+            var si = document.getElementById('searchInput');
+            var PH_FULL = '今日想吃什么？搜搜菜谱';
+            var PH_SHORT = '想吃什么？';
+            function syncPh() {
+                if (!si) return;
+                si.placeholder = window.innerWidth < 880 ? PH_SHORT : PH_FULL;
+            }
+            syncPh();
+            window.addEventListener('resize', syncPh);
+            window.addEventListener('orientationchange', syncPh);
+        })();
+    </script>
+    <!-- 小婉：站点吉祥物（形象 pet-art.js + 行为 pet.js，可整段删除） -->
+    <script src="js/pet-art.js?v=7"></script>
+    <script src="js/pet.js?v=11"></script>
+    <!-- 片头动画（每次打开都播；地址后加 ?nointro 可跳过） -->
+    <script src="js/intro-stage.js?v=2"></script>
+    </body>
+</html>

@@ -1,0 +1,10 @@
+_img_backup/
+browser-screenshots/
+shots/
+.acl-recovery/
+_add_recipes.py
+_dedup_recipes.py
+_verify.py
+_verify2.py
+Thumbs.db
+.DS_Store

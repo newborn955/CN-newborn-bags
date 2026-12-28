@@ -1,0 +1,442 @@
+/* ============================================================
+   小婉 · 站点吉祥物（一碗会走路的小米饭）
+   所有类名 xw- 前缀，不污染 style.css
+   ============================================================ */
+
+.xw-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    pointer-events: none;
+    overflow: hidden;
+    contain: layout style;
+}
+
+.xw-pet {
+    position: absolute;
+    left: 0;
+    bottom: 10px;
+    /* 命中区交给角色的「可见像素」（见 .xw-sprite svg），
+       盒子里的透明留白不再挡住下面的按钮 */
+    pointer-events: none;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    will-change: transform;
+    transform: translate3d(0, 0, 0);
+}
+
+.xw-pet.is-dragging { cursor: grabbing; }
+
+.xw-flip {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+    transition: transform 0.16s ease;
+}
+
+.xw-sprite {
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    pointer-events: none;
+}
+
+.xw-sprite svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    /* 只有真正画出来的部分可点/可拖，透明区域穿透到页面 */
+    pointer-events: visiblePainted;
+    touch-action: none;
+    cursor: pointer;
+    filter: drop-shadow(0 5px 7px rgba(60, 38, 24, 0.16));
+}
+
+html[data-theme="dark"] .xw-sprite svg {
+    filter: drop-shadow(0 0 12px rgba(150, 205, 235, 0.22)) drop-shadow(0 5px 8px rgba(0, 0, 0, 0.42));
+}
+
+/* 地面投影：跟随水平位置，跳起来会缩小 */
+.xw-shadow {
+    position: absolute;
+    left: 0;
+    bottom: 10px;
+    width: 100px;
+    height: 13px;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(60, 38, 24, 0.26), rgba(60, 38, 24, 0));
+    pointer-events: none;
+    will-change: transform, opacity;
+}
+
+/* ---------------- 形象内部可动部件 ---------------- */
+.xw-body {
+    transform-box: fill-box;
+    transform-origin: 50% 88%;
+    animation: xw-breathe 3.4s ease-in-out infinite;
+}
+
+.xw-rice {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: xw-rice-idle 4.2s ease-in-out infinite;
+}
+
+/* ---------- 碗里的菜：颜色由 JS 注入 CSS 变量 ---------- */
+#xwRiceG stop:nth-child(1) { stop-color: var(--xw-rice-a, #fdfbe8); }
+#xwRiceG stop:nth-child(2) { stop-color: var(--xw-rice-b, #f8f1d0); }
+#xwRiceG stop:nth-child(3) { stop-color: var(--xw-rice-c, #f0e4b9); }
+
+.xw-topping {
+    opacity: 0;
+    transition: opacity 0.35s ease;
+}
+
+/* 注意：SVG 表现属性里写 var() 不生效，必须用 CSS 规则上色 */
+.xw-topping rect { fill: var(--xw-chunk, #e0a24f); }
+.xw-topping circle { fill: var(--xw-chunk2, #7fb36a); }
+
+/* 碗里那勺菜 */
+.xw-sauce {
+    fill: var(--xw-sauce, #e08a4f);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+}
+
+.xw-pet.is-dish .xw-sauce { opacity: 1; }
+
+.xw-pet.is-dish .xw-topping { opacity: 1; }
+
+/* ---------- 满碗 / 空碗 ---------- */
+.xw-rice-pos,
+.xw-face-pos {
+    transform-box: fill-box;
+    transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+.xw-rice-pos { transform-origin: 50% 100%; }
+.xw-face-pos { transform-origin: 50% 50%; }
+
+.xw-pet.is-full .xw-rice-pos { transform: translateY(-5px) scale(1.06); }
+.xw-pet.is-empty .xw-rice-pos { transform: translateY(34px) scaleY(0.38); }
+.xw-pet.is-empty .xw-face-pos { transform: translateY(26px) scale(0.9); }
+.xw-pet.is-empty .xw-rice { animation: none; }
+.xw-pet.is-empty .xw-topping { opacity: 0; }
+.xw-pet.is-empty .xw-crumbs { opacity: 0.25; }
+
+.xw-face {
+    transform-box: fill-box;
+    will-change: transform;
+}
+
+.xw-eye {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    transition: transform 0.09s ease;
+}
+
+.xw-pet.is-blink .xw-eye,
+.xw-pet.is-sleep .xw-eye {
+    transform: scaleY(0.1);
+}
+
+/* ---------------- 表情系统 ----------------
+   三套嘴：微笑 / 张嘴 / 波浪嘴；外加星星眼、八字眉、口水 */
+.xw-mouth,
+.xw-eyes,
+.xw-eyes-star,
+.xw-brows-wrong,
+.xw-drool {
+    transition: opacity 0.14s ease;
+}
+
+.xw-eyes-star,
+.xw-brows-wrong,
+.xw-drool,
+.xw-mouth-open,
+.xw-mouth-wavy { opacity: 0; }
+
+.xw-drool {
+    transform-box: fill-box;
+    transform-origin: 50% 0%;
+}
+
+/* 惊喜：星星眼 + 张嘴 */
+.xw-pet.is-mood-wow .xw-eyes { opacity: 0; }
+.xw-pet.is-mood-wow .xw-eyes-star { opacity: 1; }
+.xw-pet.is-mood-wow .xw-mouth-smile { opacity: 0; }
+.xw-pet.is-mood-wow .xw-mouth-open { opacity: 1; }
+
+/* 委屈：八字眉 + 波浪嘴 */
+.xw-pet.is-mood-wronged .xw-mouth-smile { opacity: 0; }
+.xw-pet.is-mood-wronged .xw-mouth-wavy { opacity: 1; }
+.xw-pet.is-mood-wronged .xw-brows-wrong { opacity: 1; }
+
+/* 馋：张嘴 + 淌口水 */
+.xw-pet.is-mood-drool .xw-mouth-smile { opacity: 0; }
+.xw-pet.is-mood-drool .xw-mouth-open { opacity: 1; }
+.xw-pet.is-mood-drool .xw-drool {
+    opacity: 1;
+    animation: xw-drool 2.4s ease-in-out infinite;
+}
+
+@keyframes xw-drool {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    55%      { transform: translateY(3px) scaleY(1.16); }
+}
+
+.xw-dash-a,
+.xw-dash-b {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+}
+
+.xw-dash-a { animation: xw-dash 1.9s ease-in-out infinite; }
+.xw-dash-b { animation: xw-dash 1.9s ease-in-out 0.34s infinite; }
+
+/* ---------------- 状态动画 ---------------- */
+.xw-pet.is-walk .xw-body {
+    animation: xw-hop 0.46s ease-in-out infinite;
+}
+
+.xw-pet.is-walk .xw-rice {
+    animation: xw-rice-idle 0.46s ease-in-out infinite;
+}
+
+.xw-pet.is-walk .xw-dash-a,
+.xw-pet.is-walk .xw-dash-b {
+    animation-duration: 0.9s;
+}
+
+.xw-pet.is-jump .xw-sprite {
+    animation: xw-jump 0.62s ease-out;
+}
+
+.xw-pet.is-sleep .xw-body {
+    animation: xw-sleep 4.8s ease-in-out infinite;
+}
+
+.xw-pet.is-sleep .xw-rice { animation: none; }
+
+.xw-pet.is-sleep .xw-dash-a,
+.xw-pet.is-sleep .xw-dash-b { animation-duration: 4.8s; }
+
+/* 拖拽移动时保持形象稳定，不再左右摇摆变形 */
+.xw-pet.is-dragging .xw-body {
+    animation: none;
+}
+
+@keyframes xw-breathe {
+    0%, 100% { transform: scale(1, 1) translateY(0); }
+    50%      { transform: scale(1.022, 0.978) translateY(1px); }
+}
+
+@keyframes xw-rice-idle {
+    0%, 100% { transform: rotate(0deg); }
+    50%      { transform: rotate(-1.6deg); }
+}
+
+@keyframes xw-hop {
+    0%   { transform: translateY(0) scale(1.06, 0.93); }
+    28%  { transform: translateY(-9px) scale(0.96, 1.06); }
+    58%  { transform: translateY(0) scale(1.06, 0.93); }
+    100% { transform: translateY(0) scale(1.06, 0.93); }
+}
+
+@keyframes xw-jump {
+    0%   { transform: scale(1.1, 0.87); }
+    30%  { transform: scale(0.93, 1.1); }
+    65%  { transform: scale(1.04, 0.97); }
+    100% { transform: scale(1, 1); }
+}
+
+@keyframes xw-sleep {
+    0%, 100% { transform: scale(1, 0.98) rotate(2deg) translateY(1px); }
+    50%      { transform: scale(1.012, 0.962) rotate(3.4deg) translateY(3px); }
+}
+
+@keyframes xw-dangle {
+    0%, 100% { transform: rotate(-4deg); }
+    50%      { transform: rotate(4deg); }
+}
+
+@keyframes xw-dash {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.9; }
+    50%      { transform: scale(1.28) rotate(-7deg); opacity: 1; }
+}
+
+/* ---------------- 走路掉下的米粒 ---------------- */
+.xw-grain {
+    position: absolute;
+    width: 6px;
+    height: 10px;
+    border-radius: 50% 50% 46% 46%;
+    background: #f8f0cf;
+    border: 1.6px solid #5a2a18;
+    box-sizing: border-box;
+    pointer-events: none;
+    animation: xw-grain-fall 0.9s cubic-bezier(0.42, 0, 0.78, 0.62) forwards;
+}
+
+@keyframes xw-grain-fall {
+    0%   { transform: translate(-50%, -4px) rotate(0deg); opacity: 0; }
+    18%  { opacity: 1; }
+    100% { transform: translate(-50%, 20px) rotate(64deg); opacity: 0; }
+}
+
+/* ---------------- 对话气泡 ---------------- */
+.xw-bubble {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    width: max-content;
+    max-width: min(46vw, 240px);
+    padding: 8px 12px;
+    border-radius: 14px;
+    background: #ffffff;
+    color: #40372e;
+    font-size: 13px;
+    line-height: 1.55;
+    font-weight: 500;
+    text-align: center;
+    white-space: normal;
+    box-shadow: 0 8px 22px rgba(60, 38, 24, 0.16);
+    border: 1px solid rgba(60, 38, 24, 0.08);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.xw-bubble.is-show {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+.xw-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -5px;
+    width: 10px;
+    height: 10px;
+    background: #ffffff;
+    border-right: 1px solid rgba(60, 38, 24, 0.08);
+    border-bottom: 1px solid rgba(60, 38, 24, 0.08);
+    border-radius: 0 0 3px 0;
+    transform: translateX(-50%) rotate(45deg);
+}
+
+html[data-theme="dark"] .xw-bubble {
+    background: #2a2b33;
+    color: #f1ece4;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+html[data-theme="dark"] .xw-bubble::after {
+    background: #2a2b33;
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+/* ---------------- 小情绪粒子 ---------------- */
+.xw-fx {
+    position: absolute;
+    pointer-events: none;
+    font-size: 14px;
+    line-height: 1;
+    animation: xw-fx-up 1.1s ease-out forwards;
+    will-change: transform, opacity;
+}
+
+@keyframes xw-fx-up {
+    0%   { opacity: 0; transform: translate(-50%, 0) scale(0.6); }
+    22%  { opacity: 1; transform: translate(-50%, -8px) scale(1); }
+    100% { opacity: 0; transform: translate(-50%, -44px) scale(0.9); }
+}
+
+/* ---------------- 隐藏按钮（右键 / 长按才出现） ---------------- */
+.xw-hide {
+    position: absolute;
+    right: -8px;
+    top: -8px;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #8a7b6c;
+    font-size: 14px;
+    line-height: 23px;
+    text-align: center;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(60, 38, 24, 0.22);
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.7);
+    transition: opacity 0.16s, visibility 0.16s, transform 0.16s;
+    cursor: pointer;
+    z-index: 3;
+    /* 父级已关闭命中，按钮自己打开 */
+    pointer-events: auto;
+}
+
+.xw-pet.is-menu .xw-hide {
+    opacity: 1;
+    visibility: visible;
+    transform: scale(1);
+}
+
+.xw-chip {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 1200;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #4a3d33;
+    font-size: 12.5px;
+    font-weight: 600;
+    border: 1px solid rgba(60, 38, 24, 0.1);
+    box-shadow: 0 6px 18px rgba(60, 38, 24, 0.16);
+    cursor: pointer;
+    user-select: none;
+}
+
+.xw-chip.is-show { display: inline-flex; }
+
+html[data-theme="dark"] .xw-chip,
+html[data-theme="dark"] .xw-hide {
+    background: #2a2b33;
+    color: #ece7df;
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------------- 小屏 ---------------- */
+@media (max-width: 700px) {
+    .xw-bubble { font-size: 12px; max-width: 58vw; }
+    .xw-shadow { height: 11px; }
+}
+
+/* ---------------- 减少动效 ---------------- */
+@media (prefers-reduced-motion: reduce) {
+    .xw-body,
+    .xw-rice,
+    .xw-dash-a,
+    .xw-dash-b,
+    .xw-drool {
+        animation: none !important;
+    }
+    .xw-eye { transition: none; }
+}

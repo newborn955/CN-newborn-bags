@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>味你而来 · 片头动画</title>
+    <link rel="stylesheet" href="css/intro.css?v=2">
+    <style>
+        html, body { margin: 0; padding: 0; background: #fbf6ec; overflow: hidden; }
+        body { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; }
+        /* 预览时的说明条（只在没有 ?t= 时显示） */
+        .hint {
+            position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+            padding: 7px 14px; border-radius: 999px; background: rgba(255,255,255,.8);
+            border: 1px solid rgba(90,42,24,.14); color: #6b5340; font-size: 12.5px;
+            z-index: 9; pointer-events: none;
+        }
+    </style>
+</head>
+<body class="xi-off">
+    <div id="stage"></div>
+
+    <script src="js/pet-art.js?v=8"></script>
+    <script src="js/intro-stage.js?v=2"></script>
+    <script>
+        (function () {
+            var host = document.getElementById('stage');
+            var q = new URLSearchParams(location.search);
+
+            XW_INTRO.build(host);
+            XW_INTRO.fit();
+            window.addEventListener('resize', XW_INTRO.fit);
+
+            if (q.has('t')) {
+                /* 取帧模式：?t=2.35 → 定格在这一秒，不做任何动画 */
+                XW_INTRO.renderAt(parseFloat(q.get('t')) || 0);
+                document.title = '片头 @ ' + q.get('t') + 's';
+            } else {
+                var hint = document.createElement('div');
+                hint.className = 'hint';
+                hint.textContent = '片头预览 · 共 ' + XW_INTRO.duration + ' 秒 · 加 ?t=2.4 可定格任意一帧';
+                document.body.appendChild(hint);
+
+                function run() {
+                    XW_INTRO.play(host, {
+                        onEnd: function () {
+                            if (q.has('loop')) setTimeout(run, 500);
+                        }
+                    });
+                }
+                run();
+            }
+        })();
+    </script>
+</body>
+</html>

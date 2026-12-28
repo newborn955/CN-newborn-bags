@@ -1,0 +1,218 @@
+/* ============================================================
+   小婉 · 片头动画（方案 5：网页当片场）
+   舞台固定 1600×900，整体缩放适配窗口
+   所有动效由 JS 按时间轴计算 → 网页播放与导出的视频完全一致
+   ============================================================ */
+
+.xi-scene {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1600px;
+    height: 900px;
+    overflow: hidden;
+    transform-origin: 0 0;
+    background: #fbf6ec;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Hiragino Sans GB", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+}
+
+/* 背景：奶油纸 + 两团品牌色柔光 */
+.xi-bg {
+    position: absolute;
+    inset: -10%;
+    background:
+        radial-gradient(46% 40% at 22% 18%, rgba(230, 106, 44, 0.16), rgba(230, 106, 44, 0) 70%),
+        radial-gradient(50% 44% at 84% 78%, rgba(247, 182, 122, 0.20), rgba(247, 182, 122, 0) 72%),
+        linear-gradient(180deg, #fdfaf3 0%, #f8f1e4 100%);
+    transform-origin: 50% 50%;
+}
+
+/* 背景漂浮的小米粒 */
+.xi-dot {
+    position: absolute;
+    width: 10px;
+    height: 16px;
+    border-radius: 50% 50% 46% 46%;
+    background: #efe3c8;
+    will-change: transform, opacity;
+}
+
+/* ---------- 菜品圆图 ---------- */
+.xi-dishes { position: absolute; inset: 0; }
+
+.xi-dish {
+    position: absolute;
+    width: 216px;
+    height: 216px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 18px 40px rgba(90, 60, 34, 0.22), 0 0 0 8px #fff, 0 0 0 12px rgba(90, 42, 24, 0.92);
+    will-change: transform, opacity;
+    transform-origin: 50% 50%;
+}
+
+.xi-dish img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.xi-dish[data-i="0"] { left: 168px; top: 118px; }
+.xi-dish[data-i="1"] { left: 700px; top: 44px;  }
+.xi-dish[data-i="2"] { left: 1216px; top: 118px; }
+
+/* ---------- 小婉 ---------- */
+.xi-cast { position: absolute; inset: 0; }
+
+.xi-mascot {
+    position: absolute;
+    left: 620px;
+    top: 380px;
+    width: 300px;
+    height: 333px;
+    will-change: transform;
+}
+
+.xi-mascot svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 14px 22px rgba(90, 60, 34, 0.22));
+}
+
+.xi-mascot .xi-body  { transform-box: fill-box; transform-origin: 50% 92%; }
+
+/* 表情（片头里由 JS 切 class） */
+.xi-mascot .xi-eye {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+}
+
+.xi-mascot.xi-blink .xi-eye { transform: scaleY(0.1); }
+
+.xi-mascot .xi-eyes-star,
+.xi-mascot .xi-brows-wrong,
+.xi-mascot .xi-drool,
+.xi-mascot .xi-mouth-open,
+.xi-mascot .xi-mouth-wavy { opacity: 0; }
+
+.xi-mascot.xi-mood-drool .xi-mouth-smile { opacity: 0; }
+.xi-mascot.xi-mood-drool .xi-mouth-open { opacity: 1; }
+.xi-mascot.xi-mood-drool .xi-drool { opacity: 1; }
+
+.xi-mascot.xi-mood-wow .xi-eyes { opacity: 0; }
+.xi-mascot.xi-mood-wow .xi-eyes-star { opacity: 1; }
+.xi-mascot.xi-mood-wow .xi-mouth-smile { opacity: 0; }
+.xi-mascot.xi-mood-wow .xi-mouth-open { opacity: 1; }
+
+/* 片头里不出现「一勺菜」，就是干净的白饭 */
+.xi-mascot .xi-sauce,
+.xi-mascot .xi-topping { display: none; }
+
+.xi-mascot .xi-dashes { transform-box: fill-box; transform-origin: 50% 50%; }
+
+/* ---------- 跳起来时掉的米粒 ---------- */
+.xi-grains { position: absolute; inset: 0; }
+
+.xi-grain {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 9px;
+    height: 14px;
+    border-radius: 50% 50% 46% 46%;
+    background: #fdf8e2;
+    border: 2px solid #5a2a18;
+    box-sizing: border-box;
+    opacity: 0;
+    will-change: transform, opacity;
+}
+
+/* ---------- 标题 ---------- */
+.xi-title {
+    position: absolute;
+    left: 900px;
+    top: 392px;
+}
+
+.xi-chars { display: flex; }
+
+.xi-ch {
+    display: block;
+    font-size: 138px;
+    line-height: 1.02;
+    font-weight: 900;
+    letter-spacing: 0.01em;
+    color: #2f2419;
+    will-change: transform, opacity;
+}
+
+.xi-sub {
+    margin-top: 26px;
+    font-size: 30px;
+    letter-spacing: 0.42em;
+    color: #8a6a4c;
+    font-weight: 500;
+    will-change: transform, opacity;
+}
+
+/* 一道扫过标题的高光 */
+.xi-shine {
+    position: absolute;
+    left: 0;
+    top: 300px;
+    width: 320px;
+    height: 460px;
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.85) 50%, rgba(255, 255, 255, 0) 100%);
+    opacity: 0;
+    will-change: transform, opacity;
+    mix-blend-mode: soft-light;
+}
+
+/* ============================================================
+   全站片头遮罩（叠在页面最上层）
+   ============================================================ */
+.xi-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 4000;
+    /* 和舞台上下边缘同色，避免非 16:9 屏幕出现接缝 */
+    background: linear-gradient(180deg, #fdfaf3 0%, #f8f1e4 100%);
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 0.55s ease;
+}
+
+.xi-overlay.xi-out { opacity: 0; }
+
+.xi-skip {
+    position: absolute;
+    right: 26px;
+    top: 24px;
+    z-index: 5;
+    padding: 9px 18px;
+    border-radius: 999px;
+    border: 1px solid rgba(90, 42, 24, 0.18);
+    background: rgba(255, 255, 255, 0.86);
+    color: #6b5340;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    backdrop-filter: blur(4px);
+}
+
+.xi-skip:hover { color: #2f2419; border-color: rgba(90, 42, 24, 0.34); }
+
+/* 片头播放期间锁滚动 */
+html.xi-lock,
+html.xi-lock body { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+    .xi-overlay { transition: none; }
+}
